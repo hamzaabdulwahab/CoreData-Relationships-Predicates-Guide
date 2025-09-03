@@ -1,0 +1,45 @@
+# Xcode
+.DS_Store
+*/build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+*.xcuserdatad
+*.xcscmblueprint
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# CocoaPods
+Pods/
+Podfile.lock
+
+# Carthage
+Carthage/Build/
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output/
+
+# Archives and other user files
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.xcarchive
+
+# AppCode / JetBrains IDEs
+.idea/
+
+# Other
+*.orig
+
+# Files
+ContinuedLearning/Arrays.swift
+ContinuedLearning/ContentView.swift
+ContinuedLearning/HashableBootcamp.swift
