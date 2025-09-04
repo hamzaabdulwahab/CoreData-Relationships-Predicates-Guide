@@ -13,17 +13,17 @@ class CoreDataManager {
     let context: NSManagedObjectContext
     
     init(){
-        container = NSPersistentContainer(name: "")
+        container = NSPersistentContainer(name: "CoreDataContainer")
         container.loadPersistentStores { description, error in
             guard let error = error else {return}
             print("CANNOT LOAD DATA\(error.localizedDescription)")
         }
         context = container.viewContext
     }
-    
     func save() {
         do {
            try context.save()
+            print("Add Successfully")
         } catch let error {
             print(error.localizedDescription)
         }
@@ -31,6 +31,159 @@ class CoreDataManager {
     }
 }
 
-class CoreDataRelationViewModel {
+class CoreDataRelationViewModel: ObservableObject {
+    let manager = CoreDataManager()
     
+    @Published private(set) var businesess: [BusinessEntity] = []
+    @Published private(set) var departments: [DepartmentEntity] = []
+    
+    init(){
+        getBusinesess()
+    }
+    
+    func getBusinesess(){
+        let request = NSFetchRequest<BusinessEntity>(entityName: "BusinessEntity")
+        do {
+            try businesess = manager.context.fetch(request)
+        } catch let error {
+            print("Error Fetching: \(error.localizedDescription)")
+        }
+    }
+    
+    func getDepartments(){
+        let request = NSFetchRequest<DepartmentEntity>(
+            entityName: "DepartmentEntity"
+        )
+        do {
+            try departments = manager.context.fetch(request)
+        } catch let error {
+            print("Error Fetching: \(error.localizedDescription)")
+        }
+    }
+    
+    func addBusiness() {
+        let newBusiness = BusinessEntity(context: manager.context)
+        newBusiness.name = "Apple"
+        
+        // add existing departments to the new business
+        //newBusiness.departments = []
+        
+        // add existing employees to the new business
+        //newBusiness.employees = []
+        
+        // add new business to the existing department
+        //newBusiness.addToDepartments("")
+        
+        // add new business to the existing employee
+        //newBusiness.addToEmployees("")
+        save()
+    }
+   
+    /* func clearAllBusinesses() {
+            let request = NSFetchRequest<NSFetchRequestResult>(entityName: "BusinessEntity")
+            let deleteRequest = NSBatchDeleteRequest(fetchRequest: request)
+            
+            do {
+                try manager.container.persistentStoreCoordinator.execute(deleteRequest, with: manager.context)
+                try manager.context.save()
+                businesess.removeAll()
+                print("All businesses deleted ✅")
+            } catch {
+                print("Error deleting: \(error.localizedDescription)")
+            }
+        }
+    func clearAllDepartments() {
+            let request = NSFetchRequest<NSFetchRequestResult>(entityName: "DepartmentEntity")
+            let deleteRequest = NSBatchDeleteRequest(fetchRequest: request)
+            
+            do {
+                try manager.container.persistentStoreCoordinator.execute(deleteRequest, with: manager.context)
+                try manager.context.save()
+                departments.removeAll()
+                print("All departments deleted ✅")
+            } catch {
+                print("Error deleting: \(error.localizedDescription)")
+            }
+        }
+     */
+    
+    func addDepartment(){
+        let newDepartment = DepartmentEntity(context: manager.context)
+        newDepartment.name = "Marketing"
+        
+        // add existing business to the new department
+        newDepartment.businesess = [businesess[0]]
+        
+        // add existing employees to the new department
+       // newDepartment.employees  = []
+        
+        // add new department to the existing buisness
+       // newDepartment.addToBusinesess("")
+        
+        // add new department to the existing employee
+      //  newDepartment.addToEmployees("")
+        save()
+    }
+    
+    func save(){
+        businesess.removeAll()
+        departments.removeAll()
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() +
+                                      1){
+            self.manager.save()
+            self.getBusinesess()
+            self.getDepartments()
+        }
+        }
+        
+    }
+
+
+struct CoreDataRelationbootcamp: View {
+    @StateObject var vm: CoreDataRelationViewModel = CoreDataRelationViewModel()
+    
+    var body: some View {
+        NavigationStack{
+            ScrollView {
+                VStack{
+                    Button {
+                        vm.addDepartment()
+                        
+                    } label: {
+                        Text("Perform Action")
+                            .frame(height: 55)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.roundedRectangle(radius: 10.0))
+                    
+                    ScrollView(.horizontal) {
+                        HStack{
+                            ForEach(vm.businesess){ business in
+                                BusinessView(entity: business)
+                            }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+                    
+                    ScrollView(.horizontal) {
+                        HStack{
+                            ForEach(vm.departments){ department in
+                                DepartmentView(entity: department)
+                            }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+
+                }
+                .padding()
+            }
+            .navigationTitle("Relationships")
+        }
+    }
+}
+
+#Preview {
+    CoreDataRelationbootcamp()
 }
