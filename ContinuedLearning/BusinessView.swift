@@ -29,6 +29,7 @@ struct BusinessView: View {
             }
         }
         .padding()
+        .frame(maxWidth: 300, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 10.0)
                 .fill(Color.gray.opacity(0.5))

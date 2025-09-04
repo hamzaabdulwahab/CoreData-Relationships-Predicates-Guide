@@ -30,6 +30,7 @@ struct DepartmentView: View {
             }
         }
         .padding()
+        .frame(maxWidth: 300, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 10.0)
                 .fill(Color.red.opacity(0.5))

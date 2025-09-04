@@ -36,9 +36,12 @@ class CoreDataRelationViewModel: ObservableObject {
     
     @Published private(set) var businesess: [BusinessEntity] = []
     @Published private(set) var departments: [DepartmentEntity] = []
+    @Published private(set) var employees: [EmployeeEntity] = []
     
     init(){
-        getBusinesess()
+        save()
+      //  getBusinesess()
+       // getDepartments()
     }
     
     func getBusinesess(){
@@ -56,6 +59,17 @@ class CoreDataRelationViewModel: ObservableObject {
         )
         do {
             try departments = manager.context.fetch(request)
+        } catch let error {
+            print("Error Fetching: \(error.localizedDescription)")
+        }
+    }
+    
+    func getEmployees(){
+        let request = NSFetchRequest<EmployeeEntity>(
+            entityName: "EmployeeEntity"
+        )
+        do {
+            try employees = manager.context.fetch(request)
         } catch let error {
             print("Error Fetching: \(error.localizedDescription)")
         }
@@ -124,16 +138,28 @@ class CoreDataRelationViewModel: ObservableObject {
       //  newDepartment.addToEmployees("")
         save()
     }
+    func addEmployee(){
+        let newEmployee = EmployeeEntity(context: manager.context)
+        newEmployee.age = 20
+        newEmployee.dateJoined = Date()
+        newEmployee.name = "Hamza Wahab"
+        
+        newEmployee.business = businesess[0]
+        newEmployee.department = departments[0]
+        save()
+    }
     
     func save(){
         businesess.removeAll()
         departments.removeAll()
+        employees.removeAll()
         
         DispatchQueue.main.asyncAfter(deadline: .now() +
                                       1){
             self.manager.save()
             self.getBusinesess()
             self.getDepartments()
+            self.getEmployees()
         }
         }
         
@@ -148,7 +174,7 @@ struct CoreDataRelationbootcamp: View {
             ScrollView {
                 VStack{
                     Button {
-                        vm.addDepartment()
+                        vm.addEmployee()
                         
                     } label: {
                         Text("Perform Action")
