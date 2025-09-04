@@ -11,13 +11,20 @@ struct EmployeeView: View {
     let entity: EmployeeEntity
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text(entity.name ?? "")
+            Text("Name: \(entity.name ?? "")")
                 .bold()
-            
-            Text(entity.business?.name ?? "")
+            Text("Age: \(entity.age)")
+            Text("Date Joined: \(entity.dateJoined ?? Date())")
+            HStack{
+                Text("Business: ")
                     .bold()
-            Text(entity.department?.name ?? "")
+                Text(entity.business?.name ?? "")
+            }
+            HStack{
+                Text("Department: ")
                     .bold()
+                Text(entity.department?.name ?? "")
+            }
         }
         .padding()
         .frame(maxWidth: 300, alignment: .leading)

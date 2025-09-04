@@ -12,7 +12,7 @@ struct DepartmentView: View {
     let entity: DepartmentEntity
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text(entity.name ?? "")
+            Text("Name: \(entity.name ?? "")")
                 .bold()
             if let businesess = entity.businesess?.allObjects as? [BusinessEntity] {
                 Text("Businesess")

@@ -11,7 +11,7 @@ struct BusinessView: View {
     let entity: BusinessEntity
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text(entity.name ?? "")
+            Text("Name: \(entity.name ?? "")")
                 .bold()
             if let departments = entity.departments?.allObjects as? [DepartmentEntity] {
                 Text("Departments")

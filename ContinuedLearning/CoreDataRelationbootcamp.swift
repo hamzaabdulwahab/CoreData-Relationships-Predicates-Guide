@@ -77,10 +77,10 @@ class CoreDataRelationViewModel: ObservableObject {
     
     func addBusiness() {
         let newBusiness = BusinessEntity(context: manager.context)
-        newBusiness.name = "Apple"
+        newBusiness.name = "Microsoft"
         
         // add existing departments to the new business
-        //newBusiness.departments = []
+        newBusiness.departments = [departments[0], departments[1]]
         
         // add existing employees to the new business
         //newBusiness.employees = []
@@ -89,7 +89,7 @@ class CoreDataRelationViewModel: ObservableObject {
         //newBusiness.addToDepartments("")
         
         // add new business to the existing employee
-        //newBusiness.addToEmployees("")
+        newBusiness.addToEmployees(employees[1])
         save()
     }
    
@@ -123,13 +123,13 @@ class CoreDataRelationViewModel: ObservableObject {
     
     func addDepartment(){
         let newDepartment = DepartmentEntity(context: manager.context)
-        newDepartment.name = "Marketing"
+        newDepartment.name = "Engineering"
         
         // add existing business to the new department
-        newDepartment.businesess = [businesess[0]]
+     //   newDepartment.businesess = [businesess[0]]
         
         // add existing employees to the new department
-       // newDepartment.employees  = []
+        newDepartment.employees  = [employees[1]]
         
         // add new department to the existing buisness
        // newDepartment.addToBusinesess("")
@@ -140,12 +140,12 @@ class CoreDataRelationViewModel: ObservableObject {
     }
     func addEmployee(){
         let newEmployee = EmployeeEntity(context: manager.context)
-        newEmployee.age = 20
+        newEmployee.age = 49
         newEmployee.dateJoined = Date()
-        newEmployee.name = "Hamza Wahab"
+        newEmployee.name = "Hassan Jabbar"
         
-        newEmployee.business = businesess[0]
-        newEmployee.department = departments[0]
+       // newEmployee.business = businesess[0]
+        // newEmployee.department = departments[0]
         save()
     }
     
@@ -174,7 +174,7 @@ struct CoreDataRelationbootcamp: View {
             ScrollView {
                 VStack{
                     Button {
-                        vm.addEmployee()
+                        vm.addBusiness()
                         
                     } label: {
                         Text("Perform Action")
@@ -197,6 +197,15 @@ struct CoreDataRelationbootcamp: View {
                         HStack{
                             ForEach(vm.departments){ department in
                                 DepartmentView(entity: department)
+                            }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+                    
+                    ScrollView(.horizontal) {
+                        HStack{
+                            ForEach(vm.employees){ employee in
+                                EmployeeView(entity: employee)
                             }
                         }
                     }
