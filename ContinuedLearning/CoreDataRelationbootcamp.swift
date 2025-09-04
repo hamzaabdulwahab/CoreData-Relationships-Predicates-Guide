@@ -37,11 +37,15 @@ class CoreDataRelationViewModel: ObservableObject {
     @Published private(set) var businesess: [BusinessEntity] = []
     @Published private(set) var departments: [DepartmentEntity] = []
     @Published private(set) var employees: [EmployeeEntity] = []
+    enum filterOptions: String, CaseIterable, Identifiable {
+        case employee, business, department
+        var id: String {rawValue}
+    }
     
     init(){
-        save()
-      //  getBusinesess()
-       // getDepartments()
+        getBusinesess()
+        getDepartments()
+        getEmployees()
     }
     
     func getBusinesess(){
@@ -75,12 +79,36 @@ class CoreDataRelationViewModel: ObservableObject {
         }
     }
     
+    func perfromAction(selectedFilter: filterOptions){
+        switch selectedFilter {
+        case .employee:
+            getEmployees(forBusiness: businesess[0])
+        case .business: break
+            //
+        case .department: break
+            //
+        }
+    }
+        
+func getEmployees(forBusiness business: BusinessEntity){
+    let request = NSFetchRequest<EmployeeEntity>(
+        entityName: "EmployeeEntity"
+    )
+    let filter = NSPredicate(format: "business == %@", business)
+    request.predicate = filter
+    do {
+        try employees = manager.context.fetch(request)
+    } catch let error {
+        print("Error Fetching: \(error.localizedDescription)")
+    }
+}
+
     func addBusiness() {
         let newBusiness = BusinessEntity(context: manager.context)
-        newBusiness.name = "Microsoft"
+        newBusiness.name = "Google"
         
         // add existing departments to the new business
-        newBusiness.departments = [departments[0], departments[1]]
+     //   newBusiness.departments = [departments[0], departments[1]]
         
         // add existing employees to the new business
         //newBusiness.employees = []
@@ -89,7 +117,7 @@ class CoreDataRelationViewModel: ObservableObject {
         //newBusiness.addToDepartments("")
         
         // add new business to the existing employee
-        newBusiness.addToEmployees(employees[1])
+      //  newBusiness.addToEmployees(employees[1])
         save()
     }
    
@@ -123,10 +151,10 @@ class CoreDataRelationViewModel: ObservableObject {
     
     func addDepartment(){
         let newDepartment = DepartmentEntity(context: manager.context)
-        newDepartment.name = "Engineering"
+        newDepartment.name = "Research"
         
         // add existing business to the new department
-     //   newDepartment.businesess = [businesess[0]]
+        newDepartment.businesess = [businesess[0], businesess[1], businesess[2]]
         
         // add existing employees to the new department
         newDepartment.employees  = [employees[1]]
@@ -168,13 +196,15 @@ class CoreDataRelationViewModel: ObservableObject {
 
 struct CoreDataRelationbootcamp: View {
     @StateObject var vm: CoreDataRelationViewModel = CoreDataRelationViewModel()
+    @State private var searchText: String = ""
+    @State private var selectedFilter: CoreDataRelationViewModel.filterOptions = .business
     
     var body: some View {
         NavigationStack{
             ScrollView {
                 VStack{
                     Button {
-                        vm.addBusiness()
+                       // vm.getEmployees(forBusiness: vm.businesess[0])
                         
                     } label: {
                         Text("Perform Action")
@@ -215,8 +245,36 @@ struct CoreDataRelationbootcamp: View {
                 .padding()
             }
             .navigationTitle("Relationships")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Text("Filter Options:")
+                            .foregroundStyle(.gray)
+                            .font(.headline)
+                            Divider()
+                        Label("Business", systemImage: "bag.circle.fill")
+                            .contextMenu{
+                                Picker(
+                                    "Picker",
+                                    selection: $selectedFilter) {
+                                        ForEach(
+                                            CoreDataRelationViewModel.filterOptions.allCases) { option in
+                                                Text(option.rawValue)
+                                            }
+                                    }
+                            }
+
+                    } label: {
+                        Image(systemName: "line.3.horizontal.decrease.circle")
+                            .foregroundStyle(Color.primary)
+                    }
+
+                }
+            }
         }
     }
+    
+    
 }
 
 #Preview {
